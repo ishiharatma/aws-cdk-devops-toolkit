@@ -31,7 +31,26 @@ const isTerminationProtection=false;
 const enableRuleContext = app.node.tryGetContext('enableRule');
 const enableRule: boolean = !(enableRuleContext === false || enableRuleContext === 'false');
 
-new CloudwatchLogsRetentionInDaysAutoConfigureStack(app, 'CloudwatchLogsRetentionInDaysAutoConfigureStack', {
+// デプロイ先リージョン
+// 指定方法（優先順）:
+//   1. -c regions=ap-northeast-1,us-east-1 （カンマ区切り）
+//   2. cdk.json の context "regions"（配列またはカンマ区切り文字列）
+//   3. 未指定の場合は CDK_DEFAULT_REGION（プロファイルのリージョン）のみ
+// 複数指定した場合はリージョンごとにスタックを作成し、cdk deploy --all で順にデプロイされる
+const regionsContext: string | string[] | undefined = app.node.tryGetContext('regions');
+const regions: string[] = (Array.isArray(regionsContext)
+  ? regionsContext
+  : (regionsContext ?? '').split(','))
+  .map((r) => String(r).trim())
+  .filter((r) => r.length > 0);
+const uniqueRegions = Array.from(new Set(regions));
+for (const region of uniqueRegions) {
+  if (!/^[a-z]{2}(-[a-z]+)+-\d$/.test(region)) {
+    throw new Error(`Invalid region in context "regions": ${region}`);
+  }
+}
+
+const stackProps = {
   pjName: projectName,
   envName: envName,
   description: 'Set default retention period on CloudWatch Logs log groups without retention policy',
@@ -40,9 +59,26 @@ new CloudwatchLogsRetentionInDaysAutoConfigureStack(app, 'CloudwatchLogsRetentio
   retentionInDays: logs.RetentionDays.ONE_MONTH,
   enableRule: enableRule,
   isAutoDeleteObject: isAutoDeleteObject,
-  env: defaultEnv,
   terminationProtection: isTerminationProtection, // Enabling deletion protection
-});
+};
+
+if (uniqueRegions.length === 0) {
+  // リージョン未指定: 従来どおりプロファイルのリージョンに1スタック
+  new CloudwatchLogsRetentionInDaysAutoConfigureStack(app, 'CloudwatchLogsRetentionInDaysAutoConfigureStack', {
+    ...stackProps,
+    env: defaultEnv,
+  });
+} else {
+  for (const region of uniqueRegions) {
+    new CloudwatchLogsRetentionInDaysAutoConfigureStack(app, `CloudwatchLogsRetentionInDaysAutoConfigureStack-${region}`, {
+      ...stackProps,
+      env: {
+        account: process.env.CDK_DEFAULT_ACCOUNT,
+        region: region,
+      },
+    });
+  }
+}
 
 // --------------------------------- Tagging  -------------------------------------
 cdk.Tags.of(app).add('Project', projectName);
