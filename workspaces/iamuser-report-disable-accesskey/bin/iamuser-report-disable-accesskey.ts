@@ -25,6 +25,11 @@ const isAutoDeleteObject = true;
 // Since it is a test, it can be deleted
 const isTerminationProtection=false;
 
+// 定期起動（EventBridge ルール）の有効/無効
+// cdk.json の context または -c enableSchedule=false で無効化できる（デフォルト: 有効）
+const enableScheduleContext = app.node.tryGetContext('enableSchedule');
+const enableSchedule: boolean = !(enableScheduleContext === false || enableScheduleContext === 'false');
+
 new IamuserReportDisableAccesskeyStack(app, 'IamuserReportDisableAccesskeyStack', {
   pjName: projectName,
   envName: envName,
@@ -40,6 +45,7 @@ new IamuserReportDisableAccesskeyStack(app, 'IamuserReportDisableAccesskeyStack'
   // snsTopicArn: 'arn:aws:sns:ap-northeast-1:123456789012:topic-name',
   // 毎月1日 9:00 (JST) に起動
   scheduleExpression: 'cron(0 0 1 * ? *)',
+  enableSchedule: enableSchedule,
   isAutoDeleteObject: isAutoDeleteObject,
   env: defaultEnv,
   terminationProtection: isTerminationProtection, // Enabling deletion protection

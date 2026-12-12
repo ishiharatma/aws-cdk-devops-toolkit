@@ -25,6 +25,7 @@ Lambda の判定ロジックの詳細は [Lambda の README](src/lambda/iamuser-
 | `excludeUserTagName` | | 処理対象外ユーザーに付与するタグ名 |
 | `snsTopicArn` | | 通知先 SNS トピック ARN。未指定の場合は通知しない |
 | `scheduleExpression` | | EventBridge のスケジュール式（UTC）。デフォルト `cron(0 0 1 * ? *)` |
+| `enableSchedule` | | 定期起動を有効にするか。デフォルト `true`。`false` の場合ルールは DISABLED で作成される。`-c enableSchedule=false` でも指定可能 |
 
 ## 前提条件
 

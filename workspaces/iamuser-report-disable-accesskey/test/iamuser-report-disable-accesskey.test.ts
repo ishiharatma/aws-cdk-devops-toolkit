@@ -40,6 +40,7 @@ test('case1:Minimum parameters', () => {
   });
   template.hasResourceProperties('AWS::Events::Rule', {
     ScheduleExpression: 'cron(0 0 1 * ? *)',
+    State: 'ENABLED',
   });
   // グループ・SNS 未指定時は AddUserToGroup / sns:Publish を付与しない
   const policyJson = JSON.stringify(template.findResources('AWS::IAM::Role'));
@@ -96,5 +97,20 @@ test('case2:All parameters', () => {
         },
       }),
     ]),
+  });
+});
+
+test('case3:Schedule disabled', () => {
+  const app = new App();
+  const stack = new IamuserReportDisableAccesskey.IamuserReportDisableAccesskeyStack(app, 'MyTestStack', {
+    pjName: projectName,
+    envName: envName,
+    functionName: functionName,
+    enableSchedule: false,
+    env: defaultEnv,
+  });
+  const template = Template.fromStack(stack);
+  template.hasResourceProperties('AWS::Events::Rule', {
+    State: 'DISABLED',
   });
 });

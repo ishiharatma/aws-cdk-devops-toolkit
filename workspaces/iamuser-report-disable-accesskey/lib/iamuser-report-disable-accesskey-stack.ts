@@ -41,6 +41,12 @@ interface myStackProps extends StackProps {
    * @default 'cron(0 0 1 * ? *)' 毎月1日 9:00 (JST)
    */
   readonly scheduleExpression?: string;
+  /**
+   * EventBridge による定期起動を有効にするか
+   * false の場合もルールは作成されるが無効（DISABLED）状態となる
+   * @default true
+   */
+  readonly enableSchedule?: boolean;
 }
 
 export class IamuserReportDisableAccesskeyStack extends cdk.Stack {
@@ -148,6 +154,7 @@ export class IamuserReportDisableAccesskeyStack extends cdk.Stack {
     // 定期起動のイベント
     const eventRule = new events.Rule(this, 'EventRule', {
       schedule: events.Schedule.expression(props.scheduleExpression ?? defaultScheduleExpression),
+      enabled: props.enableSchedule ?? true,
       description: `Run ${[props.pjName, props.envName, props.functionName].join('-')} on schedule`,
     });
     eventRule.addTarget(new targets.LambdaFunction(lambdaFunction));

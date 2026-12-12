@@ -25,6 +25,7 @@ Set in `bin/iamuser-report-disable-accesskey.ts`.
 | `excludeUserTagName` | | Tag key marking users to be excluded |
 | `snsTopicArn` | | SNS topic ARN for notifications. If omitted, no notification is sent |
 | `scheduleExpression` | | EventBridge schedule expression (UTC). Default `cron(0 0 1 * ? *)` |
+| `enableSchedule` | | Whether to enable the scheduled invocation. Default `true`. If `false`, the rule is created as DISABLED. Can also be set with `-c enableSchedule=false` |
 
 ## Prerequisites
 
