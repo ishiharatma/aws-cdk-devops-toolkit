@@ -76,7 +76,7 @@ export class IamuserReportDisableAccesskeyStack extends cdk.Stack {
         ],
         resources: ['*'],
       }),
-      // 一度も利用されていないアクセスキーの無効化
+      // 長期間利用されていないアクセスキーの無効化
       new iam.PolicyStatement({
         effect: iam.Effect.ALLOW,
         actions:[

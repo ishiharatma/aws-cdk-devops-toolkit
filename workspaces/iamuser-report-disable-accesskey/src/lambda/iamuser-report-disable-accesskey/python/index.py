@@ -190,8 +190,13 @@ def lambda_handler(event, context) -> None:
 
                                 if access_key_last_used['AccessKeyLastUsed'].get('LastUsedDate'):
                                     if period >= access_key_last_used['AccessKeyLastUsed']['LastUsedDate'].date():
-                                        check_result = appendList(check_result,user['UserName'],'[High] 過去 {} 日間利用していないアクセスキーが存在します。アクセスキー最終利用日: {}'.format(periodInDays, access_key_last_used['AccessKeyLastUsed']['LastUsedDate'].date()))
+                                        check_result = appendList(check_result,user['UserName'],'[High] 過去 {} 日間利用していないアクセスキーが存在します。過去 {} 日間利用していないため、無効化しました。アクセスキー最終利用日: {}'.format(periodInDays, periodInDays, access_key_last_used['AccessKeyLastUsed']['LastUsedDate'].date()))
                                         logger.debug('AccessKeyId: {}, Status: {}, LastUsedDate:{}'.format(access_key['AccessKeyId'],access_key['Status'],access_key_last_used['AccessKeyLastUsed']['LastUsedDate']))
+                                        response = iam.update_access_key(
+                                            UserName=user['UserName'],
+                                            AccessKeyId=access_key['AccessKeyId'],
+                                            Status='Inactive'
+                                        )
                                     else:
                                         # 利用している場合
                                         active_access_keys += 1

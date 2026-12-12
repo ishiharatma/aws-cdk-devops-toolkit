@@ -6,7 +6,7 @@ English | [日本語](README.ja.md)
 
 Checks IAM users and detects users who have not logged in for a long time. The decision is based on either the last AWS Management Console sign-in or the last access to an AWS service. For example, a user who never signs in to the console but accesses CodeCommit is treated as last accessing via CodeCommit.
 
-If an IAM user has access keys, the last-used date of each key is checked. Keys that have never been used and are older than `DAYS` days are deactivated (Inactive). Keys that have been used but not within `DAYS` days are only reported, not deactivated.
+If an IAM user has access keys, the last-used date of each key is checked. Keys that have not been used for `DAYS` days (or, if never used, were created more than `DAYS` days ago) are deactivated (Inactive).
 
 This Lambda function is invoked by an Amazon EventBridge rule.
 
@@ -18,7 +18,7 @@ This Lambda function is invoked by an Amazon EventBridge rule.
 | Never signed in to console | Candidate for the invalid group after `DAYS` x 1.5 days from creation |
 | No MFA device | Reported |
 | Access key never used | Deactivated after `DAYS` days from creation |
-| Access key unused for `DAYS` days | Reported |
+| Access key unused for `DAYS` days | Deactivated |
 | Inactive access key | Reported (prompting deletion) |
 
 A candidate user is NOT added to the invalid group when:

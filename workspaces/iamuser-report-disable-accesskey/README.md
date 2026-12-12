@@ -4,7 +4,7 @@ English | [日本語](README.ja.md)
 
 ## Overview
 
-A CDK application that periodically audits IAM users and reports users who have not logged in for a long time, users without MFA, and unused access keys. It also deactivates access keys that have never been used and adds long-inactive users to an invalid group.
+A CDK application that periodically audits IAM users and reports users who have not logged in for a long time, users without MFA, and unused access keys. It also deactivates access keys that have not been used for a long time and adds long-inactive users to an invalid group.
 
 ## Architecture
 
@@ -44,7 +44,8 @@ npm run cdk:deploy:all --env=dev --project=hogehoge -w workspaces\iamuser-report
 ## Caution
 
 - This Lambda function deactivates access keys (`iam:UpdateAccessKey`) and adds users to a group (`iam:AddUserToGroup`). Before applying it to production, run it without `invalidGroupName` and review the report.
-- Access keys that have never been used for `days` days after creation are deactivated regardless of whether `invalidGroupName` is set.
+- Access keys not used for `days` days (or, if never used, created more than `days` days ago) are deactivated regardless of whether `invalidGroupName` is set.
+- Users already in the invalid group and users tagged with `excludeUserTagName` are not checked at all, so their access keys are not deactivated.
 
 ## License
 
